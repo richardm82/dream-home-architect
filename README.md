@@ -36,12 +36,12 @@ When a user pastes this repository URL and asks to install or use this skill, **
 
 1. **Step 1 — Get to Know Your Land & Lifestyle:** Learns your location, climate, sunlight, local building rules, who will live in the home (including single-story or aging-in-place needs), and your target budget before drawing anything.
 2. **Step 2 — 3 Completely Different Home Concepts:** Creates **3 distinct house layouts** with real to-scale floor plans and exterior renderings so you can compare looks, sunlight, and room flow side by side.
-3. **Step 3 — Fine-Tune Your Favorite Layout:** Adjusts room sizes, kitchen/living flow, porches/decks, accessibility, and storage until it feels like home — plus creates a stacked structural & plumbing check sheet.
-4. **Step 4 — 3-Expert Reality Check:** Independently reviews your drawings and measurements through 3 specialist lenses:
+3. **Step 3 — Fine-Tune Your Favorite Layout + Spin It in 3D:** Adjusts room sizes, kitchen/living flow, porches/decks, accessibility, and storage until it feels like home — plus generates an **interactive 3D model you can spin around in your browser** (toggle the roof or upper floor off to look inside every room, and slide the sun from morning to sunset!) and a stacked structural & plumbing check sheet.
+4. **Step 4 — Automated Math Check + 3-Expert Reality Check:** Runs an automated reachability & door-clash validator, then reviews your drawings and measurements through 3 independent specialist lenses:
    - **Engineer & Code Reviewer** (structure, height limits, electrical capacity, stairs, bathroom clearances)
    - **Architect & Everyday Living Critic** (sunlight, wind/rain comfort, quiet bedrooms, aging-in-place safety)
    - **Honest Local Builder & Cost Estimator** (real local construction cost, permits, contingency, and smart ways to save money without sacrificing comfort)
-5. **Step 5 — Final Master Plan Package:** Applies your chosen improvements, verifies every drawing, and hands you a clean summary ready for a local licensed architect, engineer, and contractors.
+5. **Step 5 — Final Master Plan Package (Ready for Your Local Architect):** Applies your chosen improvements, verifies every drawing, and hands you a complete package — **2D floor plans, interactive 3D browser viewer, real AutoCAD `.dxf` CAD files, Room/Window/Door Schedules, and an honest budget summary** ready for licensed local architects, engineers, and builders.
 
 ---
 
@@ -55,7 +55,8 @@ dream-home-architect/
 │   ├── design-and-ve-playbook.md                # Universal structural, MEP, acoustic & cost-saving rules
 │   └── three-specialist-audit-prompts.md        # Phase 4 parallel 3-specialist audit prompts
 └── scripts/
-    └── floorplan_kit.py                         # Reusable Python to-scale floor plan & overlay toolkit
+    ├── floorplan_kit.py                         # Reusable Python to-scale 2D floor plan & overlay toolkit
+    └── home_engine.py                           # Automated validator + Interactive 3D HTML + CAD DXF + Schedules
 ```
 
 > **Important Note:** Floor plans, engineering checks, and cost estimates created with this skill are conceptual planning tools to help you make smart decisions early. Final permit drawings, structural calculations, and foundation plans should always be reviewed and stamped by licensed local professionals in your area.

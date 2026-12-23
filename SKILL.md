@@ -41,14 +41,15 @@ Avoid anchoring on the first idea. Develop **3 genuinely distinct architectural 
   2. A **consistent-angle exterior rendering** (matching the exact massing, roof pitch, window placement, and facade materials of that concept) so the homeowner can compare curb appeal and layout side by side.
 - Present a concise side-by-side comparison table (livability, sun/views, structural simplicity, estimated cost tier, pros/cons) and ask the user to pick a winner or blend elements.
 
-### Phase 3: Precision Iteration & Structural/MEP Overlay
+### Phase 3: Precision Iteration, Automated Validation & Structural/MEP Overlay
 Refine the chosen concept with the user until the layout feels effortless:
 - Apply the universal best practices in [`references/design-and-ve-playbook.md`](./references/design-and-ve-playbook.md) (stacked wet walls, zero-steel bearing alignment, stock window/door sizing, acoustic zoning, real kitchen/bath clearances, natural light, coastal/snow/heat climate detailing).
-- Generate **both**:
-  - Clean, full-detail per-floor plan sheets (`level1_plan.png`, `level2_plan.png`, etc.)
-  - A **Stacked Structural, Plumbing & Acoustic Overlay** (`structural_overlay.png`) showing upper-floor walls and wet fixtures superimposed directly over lower-floor bearing walls, garages, bedrooms, and any ADU/tenant spaces.
+- Generate **all three**:
+  - Clean, full-detail per-floor plan sheets (`level1_plan.png`, `level2_plan.png`, etc.) via [`scripts/floorplan_kit.py`](./scripts/floorplan_kit.py)
+  - A **Stacked Structural, Plumbing & Acoustic Overlay** (`structural_overlay.png`) showing upper-floor walls and wet fixtures superimposed directly over lower-floor bearing walls, garages, bedrooms, and any ADU/tenant spaces
+  - An **Automated Geometry & Code Check** (`validate_design`) + **Interactive Offline 3D Browser Walkthrough** (`export_3d_html`) via [`scripts/home_engine.py`](./scripts/home_engine.py) so non-technical homeowners can spin around their exact house in 3D, toggle the roof/floors off to look inside, and slide the sun from morning to sunset (zero AI window hallucination!).
 - Visually inspect every PNG for:
-  - Continuous, unblocked circulation paths and clearances
+  - Continuous, unblocked circulation paths and clearances (`100%` room reachability)
   - Zero door-to-fixture or door-to-door collisions
   - Accurate stair rise/run/headroom and easement setbacks
   - Clean, non-overlapping labels and furniture footprints
@@ -65,12 +66,14 @@ Synthesize all findings into a single prioritized **Critical Audit Report**, gro
 - **Honest Budget Reality & VE Levers**
 
 ### Phase 5: Audit Resolution & Locked Master Plan Package
-Apply every user-approved fix from Phase 4, regenerate all floor plan sheets and the structural overlay, visually verify every updated PNG, and deliver a clean **Locked Master Plan Package** containing:
-1. Final verified floor plans & structural/MEP/acoustic overlay (carousel or structured gallery)
-2. Verified Zoning, Height/Bulk Envelope, FAR & Lot-Coverage Scorecard
-3. Locked Structural, Electrical, Plumbing, Acoustic & Envelope Specifications
-4. Honest Total Project Budget (Hard Costs + Soft Costs + Contingency + Ranked VE Levers + Site Wildcards)
-5. Practical Next Steps for hiring a local licensed architect/structural engineer, submitting planning/building permits, and soliciting apples-to-apples GC bids.
+Apply every user-approved fix from Phase 4, run `validate_design()` (must report `0` errors), regenerate all floor plan sheets, structural overlay, **interactive offline 3D walkthrough HTML**, **to-scale multi-layer AutoCAD `.dxf` files** (`export_dxf`), and **Room / Stock Window / Door Schedules** (`export_schedules_markdown`), visually verify every updated sheet, and deliver a clean **Locked Master Plan Package** containing:
+1. Final verified 2D floor plans & structural/MEP/acoustic overlay
+2. Interactive offline 3D browser walkthrough (saved as a standalone `.html` artifact)
+3. Architect-ready multi-layer `.dxf` CAD files + Room, Stock Window & Door Schedules
+4. Verified Zoning, Height/Bulk Envelope, FAR, Lot-Coverage & Automated Validation Scorecard
+5. Locked Structural, Electrical, Plumbing, Acoustic & Envelope Specifications
+6. Honest Total Project Budget (Hard Costs + Soft Costs + Contingency + Ranked VE Levers + Site Wildcards)
+7. Practical Next Steps for hiring a local licensed architect/structural engineer, submitting planning/building permits, and soliciting apples-to-apples GC bids.
 
 > **Professional Disclaimer:** Always remind the user clearly that these conceptual plans, engineering checks, and cost estimates are high-precision design and feasibility tools — final permit drawings, structural calculations, Title 24 / energy compliance, and geotech foundations must be stamped by licensed local professionals.
 
@@ -81,4 +84,5 @@ Apply every user-approved fix from Phase 4, regenerate all floor plan sheets and
 - **Intake & Zoning Discovery:** [`references/intake-questionnaire.md`](./references/intake-questionnaire.md)
 - **Universal Design & VE Playbook:** [`references/design-and-ve-playbook.md`](./references/design-and-ve-playbook.md)
 - **3-Specialist Audit Prompts:** [`references/three-specialist-audit-prompts.md`](./references/three-specialist-audit-prompts.md)
-- **Programmatic Floor Plan & Overlay Toolkit:** [`scripts/floorplan_kit.py`](./scripts/floorplan_kit.py)
+- **2D Architectural Floor Plan & Overlay Toolkit:** [`scripts/floorplan_kit.py`](./scripts/floorplan_kit.py)
+- **Single-Source Validator, Interactive 3D Viewer, CAD DXF & Schedule Engine:** [`scripts/home_engine.py`](./scripts/home_engine.py)
