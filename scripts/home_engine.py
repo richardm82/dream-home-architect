@@ -1013,7 +1013,7 @@ canvas.addEventListener('pointermove', e => {{
   if (!state.dragging) return;
   const dx = e.clientX - state.lastX, dy = e.clientY - state.lastY;
   state.lastX = e.clientX; state.lastY = e.clientY;
-  state.az -= dx * 0.009;
+  state.az += dx * 0.009;
   state.el = Math.max(0.12, Math.min(1.54, state.el + dy * 0.008));
   draw();
 }});
