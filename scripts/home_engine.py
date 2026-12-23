@@ -509,23 +509,25 @@ def _build_3d_geometry(design):
     faces = []   # {pts: [[x,y,z],...], color: "#...", layer: "site"|"l1"|"l2"|"roof"|"furn", alpha: 1.0, stroke: "#..."}
     labels = []  # {pt: [x,y,z], text: "...", layer: "l1"|"l2"|"site"}
 
-    def add_box(x0, y0, z0, x1, y1, z1, color, layer, alpha=1.0, stroke=None, skip_bottom=True):
-        # 6 faces of axis-aligned box
-        # Top
-        faces.append({"pts": [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], "color": color, "layer": layer, "alpha": alpha, "stroke": stroke})
-        if not skip_bottom:
-            faces.append({"pts": [[x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [x1, y0, z0]], "color": color, "layer": layer, "alpha": alpha, "stroke": stroke})
-        # North (y0)
-        faces.append({"pts": [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], "color": color, "layer": layer, "alpha": alpha, "stroke": stroke})
-        # South (y1)
-        faces.append({"pts": [[x1, y1, z0], [x0, y1, z0], [x0, y1, z1], [x1, y1, z1]], "color": color, "layer": layer, "alpha": alpha, "stroke": stroke})
-        # West (x0)
-        faces.append({"pts": [[x0, y1, z0], [x0, y0, z0], [x0, y0, z1], [x0, y1, z1]], "color": color, "layer": layer, "alpha": alpha, "stroke": stroke})
-        # East (x1)
-        faces.append({"pts": [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], "color": color, "layer": layer, "alpha": alpha, "stroke": stroke})
+    def _r(pts):
+        return [[round(p[0], 2), round(p[1], 2), round(p[2], 2)] for p in pts]
 
     def add_quad(pts, color, layer, alpha=1.0, stroke=None):
-        faces.append({"pts": pts, "color": color, "layer": layer, "alpha": alpha, "stroke": stroke})
+        item = [_r(pts), color, layer]
+        if stroke or alpha != 1.0:
+            item.append(stroke)
+        if alpha != 1.0:
+            item.append(round(alpha, 2))
+        faces.append(item)
+
+    def add_box(x0, y0, z0, x1, y1, z1, color, layer, alpha=1.0, stroke=None, skip_bottom=True):
+        add_quad([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], color, layer, alpha, stroke)
+        if not skip_bottom:
+            add_quad([[x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [x1, y0, z0]], color, layer, alpha, stroke)
+        add_quad([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], color, layer, alpha, stroke)
+        add_quad([[x1, y1, z0], [x0, y1, z0], [x0, y1, z1], [x1, y1, z1]], color, layer, alpha, stroke)
+        add_quad([[x0, y1, z0], [x0, y0, z0], [x0, y0, z1], [x0, y1, z1]], color, layer, alpha, stroke)
+        add_quad([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], color, layer, alpha, stroke)
 
     # Site ground plane
     add_quad([[0, 0, 0], [lot_w, 0, 0], [lot_w, lot_d, 0], [0, lot_d, 0]], "#CADBC2", "site", stroke="#8FA586")
@@ -735,7 +737,7 @@ def export_3d_html(design, out_path=None):
         "stats": meta.get("stats_badge", ""),
         "validation": val,
         "geom": geom,
-    })
+    }, separators=(",", ":"))
 
     html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -916,10 +918,11 @@ function draw() {{
   const drawList = [];
 
   for (const f of DATA.geom.faces) {{
-    if (!state.show[f.layer]) continue;
-    const proj = f.pts.map(p => project(p, w, h));
+    const pts = f[0], fColor = f[1], fLayer = f[2], fStroke = f[3] || null, fAlpha = f[4] ?? 1;
+    if (!state.show[fLayer]) continue;
+    const proj = pts.map(p => project(p, w, h));
     // Compute face normal for directional sunlight
-    const p0 = f.pts[0], p1 = f.pts[1], p2 = f.pts[2];
+    const p0 = pts[0], p1 = pts[1], p2 = pts[2];
     const ux = p1[0]-p0[0], uy = p1[1]-p0[1], uz = p1[2]-p0[2];
     const vx = p2[0]-p0[0], vy = p2[1]-p0[1], vz = p2[2]-p0[2];
     let nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
@@ -930,8 +933,8 @@ function draw() {{
 
     const avgDepth = proj.reduce((s, p) => s + p[2], 0) / proj.length;
     // Bias site slightly behind buildings so ground never fights slabs
-    const sortKey = f.layer === 'site' ? avgDepth + 120 : avgDepth;
-    drawList.push({{ proj, color: shadeHex(f.color, shade), alpha: f.alpha ?? 1, stroke: f.stroke, sortKey }});
+    const sortKey = fLayer === 'site' ? avgDepth + 120 : avgDepth;
+    drawList.push({{ proj, color: shadeHex(fColor, shade), alpha: fAlpha, stroke: fStroke, sortKey }});
   }}
 
   drawList.sort((a, b) => b.sortKey - a.sortKey);
