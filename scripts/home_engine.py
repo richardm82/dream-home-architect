@@ -821,8 +821,8 @@ const canvas = document.getElementById('viewer');
 const ctx = canvas.getContext('2d');
 
 const state = {{
-  az: -2.35,   // NW-SW angle
-  el: 0.46,    // elevation rad
+  az: -0.66,   // NW Street view (az=0 is due North looking South; -0.66 rad = NW)
+  el: 0.42,    // elevation rad
   zoom: 1.08,
   sunHour: 16.5,
   show: {{ site: true, l1: true, l2: true, roof: true, furn: true, labels: true }},
@@ -831,13 +831,14 @@ const state = {{
   lastY: 0,
 }};
 
+// az = camera azimuth clockwise from North (0=N, PI/2=E, PI=S, -PI/2=W)
 const PRESETS = {{
-  nw:  {{ az: -2.42, el: 0.40, zoom: 1.08, roof: true,  l2: true,  l1: true }},
-  sw:  {{ az:  2.35, el: 0.42, zoom: 1.12, roof: true,  l2: true,  l1: true }},
-  se:  {{ az:  0.78, el: 0.42, zoom: 1.12, roof: true,  l2: true,  l1: true }},
-  l2:  {{ az:  2.25, el: 0.85, zoom: 1.25, roof: false, l2: true,  l1: true }},
-  l1:  {{ az:  2.25, el: 0.92, zoom: 1.28, roof: false, l2: false, l1: true }},
-  top: {{ az:  1.57, el: 1.48, zoom: 1.15, roof: false, l2: true,  l1: true }},
+  nw:  {{ az: -0.66, el: 0.40, zoom: 1.08, roof: true,  l2: true,  l1: true }},
+  sw:  {{ az: -2.42, el: 0.42, zoom: 1.12, roof: true,  l2: true,  l1: true }},
+  se:  {{ az:  2.42, el: 0.42, zoom: 1.12, roof: true,  l2: true,  l1: true }},
+  l2:  {{ az: -2.55, el: 0.86, zoom: 1.24, roof: false, l2: true,  l1: true }},
+  l1:  {{ az: -2.55, el: 0.92, zoom: 1.28, roof: false, l2: false, l1: true }},
+  top: {{ az:  Math.PI, el: 1.54, zoom: 1.15, roof: false, l2: true, l1: true }},
 }};
 
 function hexToRgb(h) {{
@@ -850,15 +851,40 @@ function shadeHex(hex, factor) {{
   return `rgb(${{c(r)}},${{c(g)}},${{c(b)}})`;
 }}
 
+// Convert plan coordinates (X=East, Y=South, Z=Up) -> true right-handed 3D (East, North, Up)
+function toWorld(pt) {{
+  const [cx, cy, cz] = DATA.geom.center;
+  return [pt[0] - cx, -(pt[1] - cy), pt[2] - cz];
+}}
+
+function cross(a, b) {{
+  return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+}}
+function dot(a, b) {{ return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }}
+function norm(v) {{
+  const l = Math.hypot(v[0], v[1], v[2]) || 1;
+  return [v[0]/l, v[1]/l, v[2]/l];
+}}
+
+function cameraBasis() {{
+  const dist = DATA.geom.span * 2.15;
+  const ce = Math.cos(state.el), se = Math.sin(state.el);
+  const sa = Math.sin(state.az), ca = Math.cos(state.az);
+  const camPos = [dist * ce * sa, dist * ce * ca, dist * se];
+  const fwd = norm([-camPos[0], -camPos[1], -camPos[2]]);
+  const right = norm(cross(fwd, [0, 0, 1]));
+  const up = norm(cross(right, fwd));
+  return {{ camPos, fwd, right, up }};
+}}
+
 function sunVector(hour) {{
-  // East (+X) at 7 AM -> South (+Y) at 12:30 PM -> West (-X) at 7 PM
-  const t = (hour - 6) / 12; // 0..1
-  const ang = t * Math.PI;
+  // Northern Hemisphere right-handed (East=+X, North=+Y, Up=+Z):
+  // 7 AM = East (+X), 12 PM = South (-Y, high Z), 7 PM = West (-X)
+  const ang = ((hour - 6) / 12) * Math.PI;
   const sx = Math.cos(ang);
-  const sy = Math.sin(ang) * 0.72;
+  const sy = -Math.sin(ang) * 0.72;
   const sz = Math.max(0.18, Math.sin(ang) * 0.95);
-  const len = Math.hypot(sx, sy, sz);
-  return [sx/len, sy/len, sz/len];
+  return norm([sx, sy, sz]);
 }}
 
 function formatHour(h) {{
@@ -869,25 +895,15 @@ function formatHour(h) {{
   return `${{h12}}:${{mn}} ${{ap}}`;
 }}
 
-function project(pt, w, h) {{
-  const [cx, cy, cz] = DATA.geom.center;
-  const x = pt[0] - cx;
-  const y = pt[1] - cy;
-  const z = pt[2] - cz;
-
-  const ca = Math.cos(state.az), sa = Math.sin(state.az);
-  const ce = Math.cos(state.el), se = Math.sin(state.el);
-
-  const rx = x * ca - y * sa;
-  const ry = x * sa + y * ca;
-  const py = ry * ce - z * se;
-  const pz = ry * se + z * ce;
-
-  const dist = DATA.geom.span * 2.15;
+function project(pt, w, h, cam) {{
+  const wp = toWorld(pt);
+  const rel = [wp[0] - cam.camPos[0], wp[1] - cam.camPos[1], wp[2] - cam.camPos[2]];
+  const depth = dot(rel, cam.fwd);
+  const rx = dot(rel, cam.right);
+  const ry = dot(rel, cam.up);
   const fov = Math.min(w, h) * 1.48 * state.zoom;
-  const depth = dist + py;
   const scale = fov / Math.max(10, depth);
-  return [w / 2 + rx * scale, h / 2 - pz * scale, depth];
+  return [w / 2 + rx * scale, h / 2 - ry * scale, depth];
 }}
 
 function draw() {{
@@ -901,7 +917,6 @@ function draw() {{
   }}
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  // Theme-aware sky gradient
   const isLight = document.documentElement.classList.contains('light') || !window.matchMedia('(prefers-color-scheme: dark)').matches;
   const grad = ctx.createLinearGradient(0, 0, 0, h);
   if (state.sunHour >= 16.5) {{
@@ -914,25 +929,22 @@ function draw() {{
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
+  const cam = cameraBasis();
   const sun = sunVector(state.sunHour);
   const drawList = [];
 
   for (const f of DATA.geom.faces) {{
     const pts = f[0], fColor = f[1], fLayer = f[2], fStroke = f[3] || null, fAlpha = f[4] ?? 1;
     if (!state.show[fLayer]) continue;
-    const proj = pts.map(p => project(p, w, h));
-    // Compute face normal for directional sunlight
-    const p0 = pts[0], p1 = pts[1], p2 = pts[2];
-    const ux = p1[0]-p0[0], uy = p1[1]-p0[1], uz = p1[2]-p0[2];
-    const vx = p2[0]-p0[0], vy = p2[1]-p0[1], vz = p2[2]-p0[2];
-    let nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
-    const nl = Math.hypot(nx, ny, nz) || 1;
-    nx /= nl; ny /= nl; nz /= nl;
-    const ndotl = Math.abs(nx*sun[0] + ny*sun[1] + nz*sun[2]);
+    const proj = pts.map(p => project(p, w, h, cam));
+    const wp0 = toWorld(pts[0]), wp1 = toWorld(pts[1]), wp2 = toWorld(pts[2]);
+    const u = [wp1[0]-wp0[0], wp1[1]-wp0[1], wp1[2]-wp0[2]];
+    const v = [wp2[0]-wp0[0], wp2[1]-wp0[1], wp2[2]-wp0[2]];
+    const n = norm(cross(u, v));
+    const ndotl = Math.abs(dot(n, sun));
     const shade = 0.68 + 0.36 * ndotl;
 
     const avgDepth = proj.reduce((s, p) => s + p[2], 0) / proj.length;
-    // Bias site slightly behind buildings so ground never fights slabs
     const sortKey = fLayer === 'site' ? avgDepth + 120 : avgDepth;
     drawList.push({{ proj, color: shadeHex(fColor, shade), alpha: fAlpha, stroke: fStroke, sortKey }});
   }}
@@ -957,19 +969,19 @@ function draw() {{
 
   // Draw floating room labels when active floor is visible (and roof off, or top view)
   if (state.show.labels && (!state.show.roof || !state.show.l2)) {{
-    ctx.font = '600 11px system-ui, -apple-system, sans-serif';
+    ctx.font = '600 12px system-ui, -apple-system, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     for (const lb of DATA.geom.labels) {{
       if (!state.show[lb.layer]) continue;
       if (lb.layer === 'l1' && state.show.l2) continue;
-      const [px, py] = project(lb.pt, w, h);
+      const [px, py] = project(lb.pt, w, h, cam);
       const tw = ctx.measureText(lb.text).width + 10;
-      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      ctx.fillStyle = 'rgba(255,255,255,0.90)';
       ctx.strokeStyle = 'rgba(30,37,43,0.35)';
       ctx.lineWidth = 0.8;
       ctx.beginPath();
-      ctx.roundRect(px - tw/2, py - 9, tw, 18, 4);
+      ctx.roundRect(px - tw/2, py - 10, tw, 20, 4);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#1E252B';
@@ -977,18 +989,19 @@ function draw() {{
     }}
   }}
 
-  // Compass badge (top-right)
+  // Compass badge (top-right) — exact projection of World North [0, 1, 0]
   const cx = w - 42, cy = 42;
-  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.fillStyle = 'rgba(255,255,255,0.88)';
   ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI*2); ctx.fill();
   ctx.strokeStyle = 'rgba(30,37,43,0.25)'; ctx.lineWidth = 1; ctx.stroke();
-  const nAngle = -state.az - Math.PI / 2;
-  const nx = cx + Math.cos(nAngle) * 13, ny = cy + Math.sin(nAngle) * 13;
+  const ndx = dot([0, 1, 0], cam.right), ndy = -dot([0, 1, 0], cam.up);
+  const nl2 = Math.hypot(ndx, ndy) || 1;
+  const ux = ndx / nl2, uy = ndy / nl2;
   ctx.strokeStyle = '#C0392B'; ctx.lineWidth = 2.2;
-  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(nx, ny); ctx.stroke();
-  ctx.fillStyle = '#1E252B'; ctx.font = 'bold 11px system-ui, sans-serif';
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + ux * 12, cy + uy * 12); ctx.stroke();
+  ctx.fillStyle = '#1E252B'; ctx.font = 'bold 12px system-ui, sans-serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('N', cx + Math.cos(nAngle) * 18, cy + Math.sin(nAngle) * 18);
+  ctx.fillText('N', cx + ux * 17, cy + uy * 17);
 }}
 
 // Pointer orbit & wheel zoom
@@ -1000,8 +1013,8 @@ canvas.addEventListener('pointermove', e => {{
   if (!state.dragging) return;
   const dx = e.clientX - state.lastX, dy = e.clientY - state.lastY;
   state.lastX = e.clientX; state.lastY = e.clientY;
-  state.az += dx * 0.009;
-  state.el = Math.max(0.12, Math.min(1.52, state.el + dy * 0.008));
+  state.az -= dx * 0.009;
+  state.el = Math.max(0.12, Math.min(1.54, state.el + dy * 0.008));
   draw();
 }});
 canvas.addEventListener('pointerup', () => {{ state.dragging = false; }});
