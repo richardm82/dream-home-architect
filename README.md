@@ -1,8 +1,8 @@
-# Dream Home Architect
+# Dream Home Architect (v3.0)
 
 **Design your dream home from anywhere in the world — no architecture or computer skills needed.**
 
-Just give this link to **Antigravity**, and it will set itself up automatically, ask you a few friendly questions about your land and lifestyle, draw real to-scale floor plans and pictures of your house, check everything with 3 virtual experts (Engineer, Architect, and Local Builder), and give you honest construction cost numbers.
+Just give this link to **Antigravity**, and it will set itself up automatically, ask you a few friendly questions about your land and lifestyle, draw real to-scale floor plans, build an **interactive 3D model you can spin around**, generate accurate photorealistic pictures of your house, stress-test everything with a **full team of virtual engineering, architecture, code, and cost-cutting specialists**, export real AutoCAD `.dxf` files, and hand you a clean permit- and contractor-ready design package.
 
 ---
 
@@ -32,31 +32,30 @@ When a user pastes this repository URL and asks to install or use this skill, **
 
 ---
 
-## What This Skill Does (5 Simple Steps)
+## What This Skill Does (6 Simple Steps)
 
 1. **Step 1 — Get to Know Your Land & Lifestyle:** Learns your location, climate, sunlight, local building rules, who will live in the home (including single-story or aging-in-place needs), and your target budget before drawing anything.
 2. **Step 2 — 3 Completely Different Home Concepts:** Creates **3 distinct house layouts** with real to-scale floor plans and exterior renderings so you can compare looks, sunlight, and room flow side by side.
-3. **Step 3 — Fine-Tune Your Favorite Layout + Spin It in 3D:** Adjusts room sizes, kitchen/living flow, porches/decks, accessibility, and storage until it feels like home — plus generates an **interactive 3D model you can spin around in your browser** (toggle the roof or upper floor off to look inside every room, and slide the sun from morning to sunset!) and a stacked structural & plumbing check sheet.
-4. **Step 4 — Automated Math Check + 3-Expert Reality Check:** Runs an automated reachability & door-clash validator, then reviews your drawings and measurements through 3 independent specialist lenses:
-   - **Engineer & Code Reviewer** (structure, height limits, electrical capacity, stairs, bathroom clearances)
-   - **Architect & Everyday Living Critic** (sunlight, wind/rain comfort, quiet bedrooms, aging-in-place safety)
-   - **Honest Local Builder & Cost Estimator** (real local construction cost, permits, contingency, and smart ways to save money without sacrificing comfort)
-5. **Step 5 — Final Master Plan Package (Ready for Your Local Architect):** Applies your chosen improvements, verifies every drawing, and hands you a complete package — **2D floor plans, interactive 3D browser viewer, real AutoCAD `.dxf` CAD files, Room/Window/Door Schedules, and an honest budget summary** ready for licensed local architects, engineers, and builders.
+3. **Step 3 — Fine-Tune Your Favorite Layout + Spin It in 3D:** Adjusts room sizes, kitchen/living flow, porches/decks, accessibility, and storage until it feels like home — plus generates an **interactive 3D model you can spin around in your browser** (toggle the roof or upper floor off to look inside every room, and slide the sun from morning to sunset!) backed by automated code & clearance math checks.
+4. **Step 4 — Multi-Specialist Virtual Engineering & Sign-Off Audits:** Independently stress-tests your drawings with a parallel team of virtual experts (Structural, Zoning/Height, Site Civil, Fire/Code, Electrical/Plumbing/Solar, Climate Durability, Livability, Accessibility, Acoustics, ADU/Rental ROI, and CAD QA) — followed by a **4-specialist Final Sign-Off check** after fixes to guarantee zero hidden door-swing, beam, or drainage clashes.
+5. **Step 5 — Brutally Honest 5-Specialist Cost-Cutting (Value Engineering) Audit:** Breaks down realistic local contractor costs trade by trade and gives you a clear menu of smart ways to cut **\$100k–\$300k+ of hidden contractor bloat** (like eliminating unnecessary steel beams, extra roofing trades, and marked-up sitework) *without* shrinking your home or hurting resale value.
+6. **Step 6 — Accurate Renderings, AutoCAD `.dxf` Files & Clean Bidding Pack:** Generates visually verified, geometry-accurate exterior and interior pictures of your exact home, exports clean layered AutoCAD `.dxf` files and Room/Window/Door Schedules, verifies zero private financial info leaks into external files, and creates a printable design pack ready for your local licensed architect, engineer, and contractors.
 
 ---
 
 ## Contents
 ```text
 dream-home-architect/
-├── SKILL.md                                     # Core 5-phase agent workflow
+├── SKILL.md                                     # Core 6-phase multi-agent workflow (v3.0)
 ├── README.md                                    # 1-step setup guide (humans + AI auto-install)
 ├── references/
 │   ├── intake-questionnaire.md                  # Phase 1 site, zoning & lifestyle intake
-│   ├── design-and-ve-playbook.md                # Universal structural, MEP, acoustic & cost-saving rules
-│   └── three-specialist-audit-prompts.md        # Phase 4 parallel 3-specialist audit prompts
+│   ├── multi-agent-audit-system.md              # Phase 4 & 5 multi-agent forensic, sign-off & 5-agent VE prompts
+│   ├── three-specialist-audit-prompts.md        # Fast 3-specialist audit prompts (remodels / quick pass)
+│   └── design-and-ve-playbook.md                # Universal structural, envelope, MEP, CAD & VE rules (v3.0)
 └── scripts/
     ├── floorplan_kit.py                         # Reusable Python to-scale 2D floor plan & overlay toolkit
     └── home_engine.py                           # Automated validator + Interactive 3D HTML + CAD DXF + Schedules
 ```
 
-> **Important Note:** Floor plans, engineering checks, and cost estimates created with this skill are conceptual planning tools to help you make smart decisions early. Final permit drawings, structural calculations, and foundation plans should always be reviewed and stamped by licensed local professionals in your area.
+> **Important Note:** Floor plans, 3D models, CAD files, engineering checks, and cost estimates created with this skill are conceptual planning tools to help you make smart decisions early. Final permit drawings, structural calculations, energy compliance, and foundation plans should always be reviewed and stamped by licensed local professionals in your area.
